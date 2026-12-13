@@ -1,4 +1,4 @@
-# 📋 BOQ Rate Filler (Electrical, KSA)
+# BOQ Rate Filler (Electrical, KSA)
 
 **Upload an unpriced electrical BOQ and get every line priced in seconds: the app finds the matching item in a rate library, fills a city- and year-adjusted rate, flags suspicious contractor rates and suggests items that may be missing.**
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 📌 The Problem
+## The Problem
 
 Pricing an electrical BOQ is slow, repetitive work. Every consultant writes the same item differently:
 
@@ -20,7 +20,7 @@ This project asks: **Can text matching and simple statistics do this first pass 
 
 ---
 
-## 🗂️ Data
+## Data
 
 | Item | Details |
 |---|---|
@@ -31,11 +31,11 @@ This project asks: **Can text matching and simple statistics do this first pass 
 | Years | 2024 to 2026 |
 | Writing styles | 8 consultants, each describing items in its own way |
 
-> ⚠️ **Note:** The data is **synthetic**. It was generated to look like real KSA electrical BOQs (different wording, units, typos, city and year price differences, and some deliberately wrong rates). The same pipeline should be rebuilt on a company's own rate library and past BOQs before practical use.
+> **Note:** The data is **synthetic**. It was generated to look like real KSA electrical BOQs (different wording, units, typos, city and year price differences, and some deliberately wrong rates). The same pipeline should be rebuilt on a company's own rate library and past BOQs before practical use.
 
 ---
 
-## ⚙️ How It Works
+## How It Works
 
 1. **Clean the text:** lowercase, unify units (mm², sq mm → sqmm), remove filler phrases ("approved make or equal"), split numbers from letters and map words with the same meaning.
 2. **Match the item:** each line is turned into TF-IDF letter pieces (3 to 5 characters) and compared with the library and all past BOQ lines. The closest one gives the item code, and the similarity becomes the **Match %**.
@@ -53,7 +53,7 @@ This project asks: **Can text matching and simple statistics do this first pass 
 
 ---
 
-## 📊 Results (100 unseen test BOQs)
+## Results (100 unseen test BOQs)
 
 | Task | Result |
 |---|---|
@@ -73,7 +73,7 @@ This project asks: **Can text matching and simple statistics do this first pass 
 
 ---
 
-## 🖥️ The App
+##The App
 
 The [Streamlit app](https://boq-rate-filler-by-asad.streamlit.app/) lets a user:
 - Choose the **building type, city and year**
@@ -93,11 +93,11 @@ streamlit run app.py
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 Python · Pandas · NumPy · scikit-learn (TF-IDF, cosine similarity) · Matplotlib · Streamlit · openpyxl · ReportLab · Google Colab · GitHub
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 ├── app.py               # Streamlit web app
@@ -116,7 +116,7 @@ Python · Pandas · NumPy · scikit-learn (TF-IDF, cosine similarity) · Matplot
 
 ---
 
-## ⚠️ Limitations & Next Steps
+## Limitations & Next Steps
 
 - The data is synthetic; the next step is to rebuild the library and past BOQs from real company data.
 - The app can only price items that are in the library. Specialist systems (fire alarm, CCTV, AV, KNX, decorative light fittings) come out as "Not available" until they are added.
@@ -125,8 +125,13 @@ Python · Pandas · NumPy · scikit-learn (TF-IDF, cosine similarity) · Matplot
 
 ---
 
-## 👤 About Me
+## About Me
 
 **Asad Iqbal**, Mechanical Engineer (8+ years in project engineering across Pakistan, UAE and KSA), applying Machine Learning to construction and engineering problems.
 
-💻 [GitHub](https://github.com/asadiqbal82) · 🏗️ [Project 1: Construction Delay Predictor](https://github.com/asadiqbal82/Construction-Project-Delay-Predictor) · ⚡ [Project 2: Electrical Cost Estimator](https://electrical-cost-estimator-by-asad.streamlit.app/)
+Github ID:
+[GitHub](https://github.com/asadiqbal82) · 
+
+Project: 
+[Project 1: Construction Delay Predictor](https://github.com/asadiqbal82/Construction-Project-Delay-Predictor) · 
+[Project 2: Electrical Cost Estimator](https://electrical-cost-estimator-by-asad.streamlit.app/)
