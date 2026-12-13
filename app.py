@@ -6,7 +6,13 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from openpyxl.styles import Font, PatternFill
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from sklearn.feature_extraction.text import TfidfVectorizer
+from xml.sax.saxutils import escape
 
 st.set_page_config(page_title="BOQ Rate Filler", page_icon="📋", layout="wide")
 
@@ -142,22 +148,41 @@ def missing_items(codes_in_boq, k_similar=20, min_share=0.6, top_n=5):
 
 def read_boq(file):
     """Read an uploaded BOQ (Excel or CSV) and find the Description, Unit, Qty and Rate columns."""
-    data = pd.read_csv(file) if file.name.lower().endswith(".csv") else pd.read_excel(file)
-    names = {c: str(c).strip().lower() for c in data.columns}
+    if file.name.lower().endswith(".csv"):
+        sheets = {"csv": pd.read_csv(file, header=None)}
+    else:
+        sheets = pd.read_excel(file, sheet_name=None, header=None)
+
+    # The header row may not be the first row (title rows above it): find the row that has "Description"
+    data = None
+    for sheet in sheets.values():
+        for r in range(min(len(sheet), 30)):
+            if sheet.iloc[r].astype(str).str.lower().str.contains("desc").any():
+                data = sheet.iloc[r + 1:].copy()
+                data.columns = [str(c).strip() for c in sheet.iloc[r]]
+                break
+        if data is not None:
+            break
+    if data is None:
+        return None
+
     pick = {}
-    for col, low in names.items():
+    for col in data.columns:
+        low = col.lower()
         if "desc" in low and "Description" not in pick:
             pick["Description"] = col
-        elif low in ("unit", "uom", "units") and "Unit" not in pick:
+        elif ("unit" == low or "uom" in low or low.startswith("unit")) and "rate" not in low and "Unit" not in pick:
             pick["Unit"] = col
-        elif low in ("qty", "quantity", "qty.", "quantities") and "Qty" not in pick:
+        elif ("qty" in low or "quant" in low) and "Qty" not in pick:
             pick["Qty"] = col
-        elif low in ("rate", "unit rate", "rate (sar)", "unit rate (sar)") and "Rate" not in pick:
+        elif "rate" in low and "amount" not in low and "Rate" not in pick:
             pick["Rate"] = col
-    if "Description" not in pick:
-        return None
     boq = data[list(pick.values())].rename(columns={v: k for k, v in pick.items()})
-    boq = boq[boq["Description"].notna() & (boq["Description"].astype(str).str.strip() != "")].reset_index(drop=True)
+    boq = boq[boq["Description"].notna() & (boq["Description"].astype(str).str.strip() != "")]
+    if "Qty" in boq.columns:                                    # rows with no quantity are section titles
+        boq = boq[pd.to_numeric(boq["Qty"], errors="coerce").notna()]
+    boq = boq.reset_index(drop=True)
+    boq["Description"] = boq["Description"].astype(str).str.replace("\n", " ").str.strip()
     boq["Description"] = boq["Description"].astype(str)
     if "Unit" not in boq.columns:
         boq["Unit"] = ""
@@ -255,9 +280,11 @@ with st.container(border=True):
     c2.download_button("Download sample BOQ (Excel)", template.getvalue(), file_name="sample_boq.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
     discount = c1.number_input("Discount (%)", min_value=0.0, max_value=50.0, value=0.0, step=0.5)
     c2.metric("VAT", f"{VAT * 100:.0f}%")
+    include_check = c3.checkbox("Include 'Please check' lines in the total", value=False,
+                                help="Tick this only after you have confirmed the items of the 'Please check' lines.")
 
 if file is not None and not use_sample:
     boq = read_boq(file)
@@ -285,13 +312,23 @@ c2.metric("Please check (item)", n_check)
 c3.metric("Not in library", n_na)
 c4.metric("Contractor rates flagged", n_flag)
 
-subtotal = filled["Amount"].sum()
-after_discount = subtotal * (1 - discount / 100)
+if n_fill < n / 2:
+    st.error(f"Only {n_fill} of {n} lines were found in the rate library with confidence. This BOQ has many items "
+             "that the library does not cover (for example fire alarm, CCTV, AV or special light fittings). "
+             "Add these items to the library to get rates for them.")
+
+filled_total = filled.loc[filled["Status"] == "Filled", "Amount"].sum()
+check_total = filled.loc[filled["Status"] == "Please check", "Amount"].sum()
+subtotal = filled_total + (check_total if include_check else 0)
+discount_amount = subtotal * discount / 100
+after_discount = subtotal - discount_amount
 vat_amount = after_discount * VAT
 grand_total = after_discount + vat_amount
 summary = pd.DataFrame({
-    "Item": ["Subtotal", f"Discount ({discount:g}%)", "After discount", f"VAT ({VAT * 100:.0f}%)", "Grand total"],
-    "Amount (SAR)": [subtotal, -(subtotal - after_discount), after_discount, vat_amount, grand_total],
+    "Item": ["Filled lines", "Please check lines" + ("" if include_check else " (not included)"), "Subtotal",
+             f"Discount ({discount:g}%)", "After discount", f"VAT ({VAT * 100:.0f}%)", "Grand total"],
+    "Amount (SAR)": [filled_total, check_total, subtotal, -discount_amount if discount else 0.0,
+                     after_discount, vat_amount, grand_total],
 })
 
 st.subheader("Filled BOQ")
@@ -317,12 +354,16 @@ with c1:
     st.subheader("Summary")
     st.dataframe(summary.style.format({"Amount (SAR)": "{:,.0f}"}), hide_index=True, width="stretch")
     if n_check or n_na:
-        st.warning(f"The total includes only lines with a rate. {n_na} line(s) have no rate, "
-                   f"and {n_check} line(s) should be checked.")
+        st.warning(f"{n_na} line(s) have no rate (not in the library). {n_check} line(s) need checking"
+                   + (" and are included in the total." if include_check else " and are NOT included in the total."))
 with c2:
     st.subheader("Possibly missing items")
-    missing = missing_items(set(filled["Item code"].dropna()))
-    if len(missing):
+    enough = n_fill >= n / 2
+    missing = missing_items(set(filled.loc[filled["Status"] == "Filled", "Item code"])) if enough else \
+        pd.DataFrame(columns=["Item code", "Library item", "Similar past BOQs with it"])
+    if not enough:
+        st.info("Not shown: too few lines were found in the library to compare this BOQ with past BOQs.")
+    elif len(missing):
         st.dataframe(missing, hide_index=True, width="stretch")
         st.caption("Items that most of the 20 most similar past BOQs have, but this BOQ does not. "
                    "These are suggestions only.")
@@ -337,9 +378,80 @@ if "Rate check" in filled.columns and n_flag:
 
 info = pd.DataFrame({"Field": ["Building type", "City", "Year", "Discount (%)", "VAT (%)", "Price factor"],
                      "Value": [building_type, city, year, discount, VAT * 100, round(price_factor(city, year), 3)]})
-st.download_button("Download filled BOQ (Excel)", data=make_excel(filled[show_cols], summary, missing, info),
-                   file_name="filled_boq.xlsx", type="primary",
+def make_pdf(filled, summary, missing, info):
+    """A4 landscape PDF: project details, summary, the filled BOQ and possibly missing items."""
+    styles = getSampleStyleSheet()
+    small = styles["BodyText"].clone("small", fontSize=7.5, leading=9)
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), leftMargin=12 * mm, rightMargin=12 * mm,
+                            topMargin=12 * mm, bottomMargin=12 * mm, title="Filled BOQ")
+    header_style = [("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#b0b7c3")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
+    money = lambda v: "-" if pd.isna(v) else f"{v:,.0f}"
+
+    story = [Paragraph("BOQ Rate Filler - Filled BOQ", styles["Title"])]
+    project = ", ".join(f"{f}: {v}" for f, v in zip(info["Field"], info["Value"]))
+    story += [Paragraph(escape(project), styles["BodyText"]), Spacer(1, 4 * mm)]
+
+    # Summary
+    rows = [["Item", "Amount (SAR)"]] + [[i, money(a)] for i, a in zip(summary["Item"], summary["Amount (SAR)"])]
+    t = Table(rows, colWidths=[70 * mm, 35 * mm], hAlign="LEFT")
+    t.setStyle(TableStyle(header_style + [("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                                          ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold")]))
+    story += [Paragraph("Summary", styles["Heading2"]), t, Spacer(1, 4 * mm)]
+
+    # Filled BOQ
+    has_rate = "Rate" in filled.columns
+    head = ["No.", "Description", "Unit", "Qty", "Item", "Library item", "Match", "Status", "Rate", "Amount"]
+    widths = [9, 78, 12, 14, 15, 55, 13, 21, 17, 21]
+    if has_rate:
+        head += ["BOQ rate", "Rate check"]
+        widths = [9, 62, 11, 13, 15, 45, 12, 20, 15, 19, 15, 27]
+    rows = [head]
+    orange = []
+    for k, (_, r) in enumerate(filled.iterrows(), start=1):
+        row = [str(k), Paragraph(escape(r["Description"]), small), "" if pd.isna(r["Unit"]) else str(r["Unit"]), money(r["Qty"]),
+               r["Item code"] or "-", Paragraph(escape(r["Library item"] or "-"), small), f"{r['Match %']}%",
+               r["Status"], money(r["Suggested rate"]), money(r["Amount"])]
+        if has_rate:
+            row += [money(r["Rate"]), Paragraph(escape(r["Rate check"]), small)]
+        rows.append(row)
+        if r["Status"] != "Filled" or (has_rate and r["Rate check"] not in ("OK", "-")):
+            orange.append(("BACKGROUND", (0, k), (-1, k), colors.HexColor("#ffe5cc")))
+    t = Table(rows, colWidths=[w * mm for w in widths], repeatRows=1)
+    t.setStyle(TableStyle(header_style + orange + [("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                                                   ("ALIGN", (8, 1), (-1, -1), "RIGHT")]))
+    story += [Paragraph("Filled BOQ", styles["Heading2"]),
+              Paragraph("Orange lines need attention: the item must be checked, the item is not in the library, "
+                        "or the contractor's rate looks wrong.", small), Spacer(1, 2 * mm), t]
+
+    # Possibly missing items
+    if len(missing):
+        rows = [list(missing.columns)] + missing.astype(str).values.tolist()
+        t = Table(rows, colWidths=[22 * mm, 90 * mm, 40 * mm], hAlign="LEFT")
+        t.setStyle(TableStyle(header_style))
+        story += [Spacer(1, 4 * mm), Paragraph("Possibly missing items (suggestions only)", styles["Heading2"]), t]
+
+    def footer(canvas, doc_):
+        canvas.setFont("Helvetica", 7)
+        canvas.setFillColor(colors.grey)
+        canvas.drawString(12 * mm, 7 * mm, "Generated by BOQ Rate Filler (learning project, synthetic rate library)")
+        canvas.drawRightString(landscape(A4)[0] - 12 * mm, 7 * mm, f"Page {doc_.page}")
+
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    return buffer.getvalue()
+
+
+c1, c2, _ = st.columns([1, 1, 3])
+c1.download_button("Download filled BOQ (Excel)", data=make_excel(filled[show_cols], summary, missing, info),
+                   file_name="filled_boq.xlsx", type="primary", width="stretch",
                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+c2.download_button("Download filled BOQ (PDF)", data=make_pdf(filled[show_cols], summary, missing, info),
+                   file_name="filled_boq.pdf", type="primary", width="stretch", mime="application/pdf")
 
 st.caption("Rate library and past BOQs are synthetic (made for this learning project). On 100 unseen BOQs the item "
            "was found correctly for about 98% of lines (99.5% when Match is 90% or more), and every wrong rate was flagged.")
