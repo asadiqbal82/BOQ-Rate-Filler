@@ -1,0 +1,92 @@
+item_code,category,description,unit,rate
+CAB-01,Power cables,4C x 6 mm² Cu/XLPE/SWA/PVC cable,m,28
+CAB-02,Power cables,4C x 10 mm² Cu/XLPE/SWA/PVC cable,m,38
+CAB-03,Power cables,4C x 16 mm² Cu/XLPE/SWA/PVC cable,m,52
+CAB-04,Power cables,4C x 25 mm² Cu/XLPE/SWA/PVC cable,m,75
+CAB-05,Power cables,4C x 35 mm² Cu/XLPE/SWA/PVC cable,m,98
+CAB-06,Power cables,4C x 50 mm² Cu/XLPE/SWA/PVC cable,m,130
+CAB-07,Power cables,4C x 70 mm² Cu/XLPE/SWA/PVC cable,m,180
+CAB-08,Power cables,4C x 95 mm² Cu/XLPE/SWA/PVC cable,m,240
+CAB-09,Power cables,4C x 120 mm² Cu/XLPE/SWA/PVC cable,m,300
+CAB-10,Power cables,4C x 185 mm² Cu/XLPE/SWA/PVC cable,m,450
+CAB-11,Power cables,4C x 240 mm² Cu/XLPE/SWA/PVC cable,m,590
+ECB-01,Earth cables,1C x 16 mm² Cu/PVC earth cable (green/yellow),m,18
+ECB-02,Earth cables,1C x 35 mm² Cu/PVC earth cable (green/yellow),m,34
+ECB-03,Earth cables,1C x 70 mm² Cu/PVC earth cable (green/yellow),m,62
+ECB-04,Earth cables,1C x 95 mm² Cu/PVC earth cable (green/yellow),m,82
+TRY-01,Containment,100 mm wide perforated HDG cable tray,m,45
+TRY-02,Containment,150 mm wide perforated HDG cable tray,m,55
+TRY-03,Containment,200 mm wide perforated HDG cable tray,m,68
+TRY-04,Containment,300 mm wide perforated HDG cable tray,m,90
+TRY-05,Containment,450 mm wide perforated HDG cable tray,m,125
+TRY-06,Containment,600 mm wide perforated HDG cable tray,m,160
+LAD-01,Containment,300 mm wide HDG cable ladder,m,140
+LAD-02,Containment,450 mm wide HDG cable ladder,m,175
+LAD-03,Containment,600 mm wide HDG cable ladder,m,215
+CON-01,Containment,"20 mm dia heavy gauge PVC conduit, concealed",m,9
+CON-02,Containment,"25 mm dia heavy gauge PVC conduit, concealed",m,12
+CON-03,Containment,"32 mm dia heavy gauge PVC conduit, concealed",m,16
+CON-04,Containment,"20 mm dia GI conduit, surface mounted",m,22
+CON-05,Containment,"25 mm dia GI conduit, surface mounted",m,28
+TRK-01,Containment,50x50 mm GI cable trunking with cover,m,45
+TRK-02,Containment,100x50 mm GI cable trunking with cover,m,65
+TRK-03,Containment,100x100 mm GI cable trunking with cover,m,85
+TRK-04,Containment,150x100 mm GI cable trunking with cover,m,110
+DB-01,Distribution boards,12 way TPN distribution board with incomer,nr,2100
+DB-02,Distribution boards,18 way TPN distribution board with incomer,nr,2900
+DB-03,Distribution boards,24 way TPN distribution board with incomer,nr,3600
+DB-04,Distribution boards,36 way TPN distribution board with incomer,nr,5200
+SMD-01,Distribution boards,125A sub main distribution board (SMDB),nr,9000
+SMD-02,Distribution boards,250A sub main distribution board (SMDB),nr,16000
+SMD-03,Distribution boards,400A sub main distribution board (SMDB),nr,26000
+MDB-01,Distribution boards,800A main distribution board (MDB) with ACB incomer,nr,65000
+MDB-02,Distribution boards,1600A main distribution board (MDB) with ACB incomer,nr,120000
+MDB-03,Distribution boards,2500A main distribution board (MDB) with ACB incomer,nr,185000
+MCB-01,Breakers,"1P 6A MCB, 10kA",nr,28
+MCB-02,Breakers,"1P 10A MCB, 10kA",nr,28
+MCB-03,Breakers,"1P 16A MCB, 10kA",nr,30
+MCB-04,Breakers,"1P 20A MCB, 10kA",nr,30
+MCB-05,Breakers,"1P 32A MCB, 10kA",nr,34
+MCB-06,Breakers,"3P 16A MCB, 10kA",nr,95
+MCB-07,Breakers,"3P 32A MCB, 10kA",nr,110
+MCB-08,Breakers,"3P 63A MCB, 10kA",nr,160
+MCC-01,Breakers,"3P 100A MCCB, 36kA",nr,650
+MCC-02,Breakers,"3P 160A MCCB, 36kA",nr,900
+MCC-03,Breakers,"3P 250A MCCB, 36kA",nr,1500
+MCC-04,Breakers,"3P 400A MCCB, 36kA",nr,2600
+RCD-01,Breakers,2P 32A 30mA RCBO,nr,180
+RCD-02,Breakers,4P 63A 30mA RCCB,nr,260
+WIR-01,Wiring devices,Lighting point wiring,point,130
+WIR-02,Wiring devices,1 gang 1 way switch,nr,70
+WIR-03,Wiring devices,2 gang 1 way switch,nr,85
+WIR-04,Wiring devices,3 gang 1 way switch,nr,100
+WIR-05,Wiring devices,4 gang 1 way switch,nr,115
+WIR-06,Wiring devices,13A single switched socket outlet point,point,150
+WIR-07,Wiring devices,13A twin switched socket outlet point,point,175
+WIR-08,Wiring devices,13A twin socket outlet with 2 USB ports,point,230
+WIR-09,Wiring devices,13A weatherproof socket outlet IP66,point,260
+WIR-10,Wiring devices,20A DP switch with neon for water heater,point,210
+WIR-11,Wiring devices,45A cooker control unit point,point,380
+WIR-12,Wiring devices,32A DP rotary isolator for AC unit,point,450
+WIR-13,Wiring devices,3 compartment floor box with sockets,nr,650
+WIR-14,Wiring devices,TV outlet point with coaxial cable,point,200
+LGT-01,Lighting,12W LED recessed downlight,nr,120
+LGT-02,Lighting,18W LED recessed downlight,nr,145
+LGT-03,Lighting,600x600 40W LED panel light,nr,210
+LGT-04,Lighting,LED strip light with driver,m,65
+LGT-05,Lighting,"3W LED emergency light, 3 hours",nr,260
+LGT-06,Lighting,"LED exit sign, maintained",nr,290
+LGT-07,Lighting,18W LED bulkhead IP65,nr,170
+LGT-08,Lighting,100W LED flood light IP66,nr,650
+LGT-09,Lighting,200W LED flood light IP66,nr,1100
+LGT-10,Lighting,10W LED bollard light,nr,850
+LGT-11,Lighting,9W LED outdoor wall bracket light,nr,230
+ERT-01,Earthing,Earth pit with 3m copper bonded rod,nr,1800
+ERT-02,Earthing,Main earth bar with test link,nr,900
+ERT-03,Earthing,Lightning protection system complete,set,35000
+DAT-01,Data network,Cat6 data outlet point,point,320
+DAT-02,Data network,24 port Cat6 patch panel,nr,1400
+DAT-03,Data network,42U floor standing network rack,nr,9000
+DAT-04,Data network,24U wall mounted network rack,nr,3500
+DAT-05,Data network,12 core OM3 fibre optic cable,m,22
+MTR-01,Metering,SEC kWh meter with meter box,nr,3000
