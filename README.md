@@ -2,7 +2,7 @@
 
 **Upload an unpriced electrical BOQ and get every line priced in seconds: the app finds the matching item in a rate library, fills a city- and year-adjusted rate, flags suspicious contractor rates and suggests items that may be missing.**
 
-🔗 **[Live App](https://boq-rate-filler-by-asad.streamlit.app/)**
+**[Live App](https://boq-rate-filler-by-asad.streamlit.app/)**
 
 ---
 
