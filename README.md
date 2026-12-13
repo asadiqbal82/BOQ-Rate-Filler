@@ -73,7 +73,7 @@ This project asks: **Can text matching and simple statistics do this first pass 
 
 ---
 
-##The App
+## The App
 
 The [Streamlit app](https://boq-rate-filler-by-asad.streamlit.app/) lets a user:
 - Choose the **building type, city and year**
