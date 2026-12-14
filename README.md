@@ -8,7 +8,7 @@
 
 ## The Problem
 
-Pricing an electrical BOQ is slow, repetitive work. Every consultant writes the same item differently:
+Pricing an electrical BOQ is very slow, repetitive work. Every consultant writes the same item differently:
 
 | Consultant A | Consultant B |
 |---|---|
